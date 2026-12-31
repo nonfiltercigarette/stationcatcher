@@ -1,0 +1,7 @@
+Stationcatcher - gesicherte Versionen
+
+0.2, 0.3  ohne Update-Button (vor dem Zurueckspielen ergaenzen)
+0.4 bis 0.5.5  mit Update-Button
+0.1  nicht mehr vorhanden
+
+Zurueck auf eine Version: alte Seite mit hoeherem code in version.json hochladen.
