@@ -126,12 +126,20 @@ body.dark{color-scheme:dark;--ink:#e6f6ff;background:linear-gradient(180deg,#020
 .dark .story a{color:#6fd0ff}
 .dark #toast .glass{color:#062a45;background:linear-gradient(#fffbe0,#f0dc55)}
 .dark .modal{background:#000b18bb}
+select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:2px solid #48a9e0;background:#fff;color:#062a45}
+.dark select{background:#0b2a4a;color:var(--ink)}
+#homebox .gel{margin-top:10px}
+.special{border:3px solid #fff}
+.special .cup{width:58px;height:58px;font-size:28px;font-weight:800}
+.special.hidden{filter:grayscale(1);opacity:.6}.special.hidden .cup{background:#b9c2cc;color:#465}
+.special.open{border-color:#b58cff}.special.open .cup{color:#6b35c9;background:radial-gradient(ellipse 45% 28% at 50% 17%,#fff,#fff0),linear-gradient(#d5c0ff,#f3ecff)}
+.special.done{border-color:#ffd21f;box-shadow:0 0 22px #ffd21fcc}.special.done .cup{color:#fff;background:radial-gradient(ellipse 45% 28% at 50% 17%,#fff,#fff0),conic-gradient(#ff5fa2,#ffd21f,#5fe08a,#37c5ff,#a77bff,#ff5fa2)}
 </style></head><body>
 <div class="sky" aria-hidden="true"><div class="aurora"></div><div class="aurora b"></div><svg viewBox="0 0 400 300" preserveAspectRatio="none"><defs><linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8ff6e"/><stop offset="1" stop-color="#3bae1d"/></linearGradient><linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9eea3c"/><stop offset="1" stop-color="#138a22"/></linearGradient></defs><path fill="url(#h1)" d="M0 170C90 80 190 110 260 170S370 140 400 110V300H0Z"/><path fill="url(#h2)" d="M0 250C80 200 150 215 220 245S340 180 400 190V300H0Z"/></svg></div>
 <div class="bubble" style="width:120px;height:120px;left:-30px;top:22%"></div>
 <div class="bubble" style="width:70px;height:70px;right:8%;top:45%;animation-delay:-3s"></div>
 <div class="bubble" style="width:160px;height:160px;right:-50px;bottom:8%;animation-delay:-6s"></div>
-<header class="alt" id="head"><div class="bar"><button id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="3 2.9" d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="3.500"/></svg></button><div class="logo"><h1>Stationcatcher</h1><p>Drive 'Em All</p></div><div class="ver">v0.5.5 Alpha<br>„Nachtbus“</div></div></header>
+<header class="alt" id="head"><div class="bar"><button id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="3 2.9" d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="3.500"/></svg></button><div class="logo"><h1>Stationcatcher</h1><p>Drive 'Em All</p></div><div class="ver">v0.5.8 Alpha<br>„Heimspiel“</div></div></header>
 <main>
 <section id="home" class="on">
  <div class="glass"><h2>Wo warst du?</h2>
@@ -144,8 +152,8 @@ body.dark{color-scheme:dark;--ink:#e6f6ff;background:linear-gradient(180deg,#020
 </section>
 <section id="prog"><div class="chips" data-for="prog"></div><div class="glass" id="plist"></div></section>
 <section id="hist"><div class="glass"><h2>Entdeckte Stationen</h2><p class="muted" id="hcount"></p><input id="hq" placeholder="In Entdeckten suchen …" autocomplete="off" aria-label="Entdeckte Stationen durchsuchen" style="margin-top:8px"></div><div id="hlist"></div></section>
-<section id="kiez"><div class="glass"><h2>Deine Kieze</h2><p class="muted" id="kcount"></p><input id="kq" placeholder="Kiez oder Bezirk suchen …" autocomplete="off" aria-label="Kiez suchen" style="margin-top:8px"></div><div id="klist"></div></section>
-<section id="troph"><div class="sub"><button data-v="all" aria-pressed="true">Alle Trophäen</button><button data-v="mine" aria-pressed="false">Meine Trophäen</button></div><div class="chips" data-for="troph"></div><div id="tlist"></div></section>
+<section id="kiez"><div class="glass" id="homebox"></div><div class="glass"><h2>Kieze suchen</h2><p class="muted" id="kcount"></p><input id="kq" placeholder="Kiez oder Bezirk suchen …" autocomplete="off" aria-label="Kiez suchen" style="margin-top:8px"></div><div id="klist"></div></section>
+<section id="troph"><div class="sub"><button data-v="all" aria-pressed="true">Alle Trophäen</button><button data-v="mine" aria-pressed="false">Meine Trophäen</button></div><div class="chips" data-for="troph"></div><div id="special"></div><div id="tlist"></div></section>
 </main>
 <div class="modal" id="settings" hidden><div class="glass box" role="dialog" aria-modal="true" aria-label="Einstellungen">
  <h2>Einstellungen</h2>
@@ -236,6 +244,7 @@ function add(i){
  const won=allT().map((t,k)=>({...t,m:tier(t.a,t.n),old:before[k]})).filter(t=>RANK[t.m]>RANK[t.old]).sort((a,b)=>RANK[b.m]-RANK[a.m]);
  neu?SFX.station():SFX.again();
  clearTimeout(toastTimer);$("toast").innerHTML="";
+ if(neu&&home&&D.k[D.ki[i]]==home&&count(homeZ())==homeZ().m.length)won.unshift({m:"g",kz:home,title:"Kiez-Champion "+home});
  if(won.length){
   toastTimer=setTimeout(()=>{
    SFX[won[0].m]();
@@ -340,7 +349,42 @@ function renderHist(){
 const K=D.k.map((n,k)=>({n,p:"kiez",m:D.ki.map((x,i)=>x==k?i:-1).filter(i=>i>=0)})).sort((a,b)=>a.n.localeCompare(b.n,"de"));
 const kiezOf=i=>K.find(z=>z.n==D.k[D.ki[i]]);
 const BEZ={"Mitte":["Mitte","Moabit","Hansaviertel","Tiergarten","Wedding","Gesundbrunnen"],"Friedrichshain-Kreuzberg":["Friedrichshain","Kreuzberg"],"Pankow":["Prenzlauer Berg","Weißensee","Blankenburg","Heinersdorf","Karow","Stadtrandsiedlung Malchow","Pankow","Blankenfelde","Buch","Französisch Buchholz","Niederschönhausen","Rosenthal","Wilhelmsruh"],"Charlottenburg-Wilmersdorf":["Charlottenburg","Wilmersdorf","Schmargendorf","Grunewald","Westend","Charlottenburg-Nord","Halensee"],"Spandau":["Spandau","Haselhorst","Siemensstadt","Staaken","Gatow","Kladow","Hakenfelde","Falkenhagener Feld","Wilhelmstadt"],"Steglitz-Zehlendorf":["Steglitz","Lichterfelde","Lankwitz","Zehlendorf","Dahlem","Nikolassee","Wannsee","Schlachtensee"],"Tempelhof-Schöneberg":["Schöneberg","Friedenau","Tempelhof","Mariendorf","Marienfelde","Lichtenrade"],"Neukölln":["Neukölln","Britz","Buckow","Rudow","Gropiusstadt"],"Treptow-Köpenick":["Alt-Treptow","Plänterwald","Baumschulenweg","Johannisthal","Niederschöneweide","Altglienicke","Adlershof","Bohnsdorf","Oberschöneweide","Köpenick","Friedrichshagen","Rahnsdorf","Grünau","Müggelheim","Schmöckwitz"],"Marzahn-Hellersdorf":["Marzahn","Biesdorf","Kaulsdorf","Mahlsdorf","Hellersdorf"],"Lichtenberg":["Friedrichsfelde","Karlshorst","Lichtenberg","Falkenberg","Malchow","Wartenberg","Neu-Hohenschönhausen","Alt-Hohenschönhausen","Fennpfuhl","Rummelsburg"],"Reinickendorf":["Reinickendorf","Tegel","Konradshöhe","Heiligensee","Frohnau","Hermsdorf","Waidmannslust","Lübars","Wittenau","Märkisches Viertel","Borsigwalde"]};
+/* Heimatkiez */
+let home="",finder=false,fq="",change=false;
+try{home=localStorage.getItem("sj-home")||""}catch(e){}
+if(!D.k.includes(home))home="";
+const homeZ=()=>K.find(z=>z.n==home);
+function renderHome(){
+ if(home&&!change){$("homebox").innerHTML=`<h2>🏠 Dein Kiez</h2><p style="font-size:26px;font-weight:800">${home}</p><button class="gel" id="hchange">Mein Kiez ändern</button>`;return}
+ const opts=Object.keys(BEZ).sort((a,b)=>a.localeCompare(b,"de")).map(b=>`<optgroup label="${b}">${[...BEZ[b]].sort((a,c)=>a.localeCompare(c,"de")).map(n=>`<option${n==home?" selected":""}>${n}</option>`).join("")}</optgroup>`).join("");
+ $("homebox").innerHTML=`<h2>🏠 Dein Kiez</h2><p class="muted" style="margin-bottom:8px">${home?"Wähle deinen neuen Kiez.":"Wähle deinen Kiez und enthülle eine Spezialtrophäe."}</p>
+ <select id="hsel" aria-label="Dein Kiez"><option value="">Kiez auswählen …</option>${opts}</select>
+ <button class="gel" id="hfind" aria-expanded="${finder}">Ich weiß meinen Kiez nicht</button>
+ ${finder?`<p class="muted" style="margin:10px 0 6px">Gib eine Haltestelle oder Straße in deiner Nähe ein. Das bleibt auf deinem Gerät.</p><input id="fq" placeholder="z. B. Schloßstr." autocomplete="off" value="${esc(fq)}"><div id="fres"></div>`:""}${home?'<button class="gel" id="hcancel">Abbrechen</button>':""}`;
+ if(finder)renderFound();
+}
+function renderFound(){
+ const m=matches(fq);
+ $("fres").innerHTML=m.map(i=>`<button class="sug" data-home="${D.k[D.ki[i]]}"><b>${esc(S[i].name)}</b>liegt in <b style="display:inline">${D.k[D.ki[i]]}</b>. Antippen zum Auswählen.</button>`).join("")||(norm(fq).length>1?'<p class="muted" style="padding:8px">Nichts gefunden. Probier eine andere Haltestelle in der Nähe.</p>':"");
+}
+function setHome(n){
+ if(!n)return;
+ const neu=n!=home;home=n;finder=false;change=false;fq="";
+ try{localStorage.setItem("sj-home",n)}catch(e){}
+ render();
+ if(!neu)return;
+ SFX.g();clearTimeout(toastTimer);
+ $("toast").innerHTML=`<div class="glass"><b>✨ Spezialtrophäe enthüllt!</b><div class="muted">Schau unter „Erfolge“: Heimatkiez ${n}</div></div>`;
+ toastTimer=setTimeout(()=>$("toast").innerHTML="",3500);
+}
+function special(){
+ const z=homeZ();
+ if(!z)return `<div class="glass row special hidden"><div class="cup">?</div><div class="grow"><b>??? Geheime Trophäe</b><div class="muted">Gib im Kiez-Tab deinen Kiez an.</div></div></div>`;
+ const c=count(z),n=z.m.length,done=c==n;
+ return `<div class="glass row special ${done?"done":"open"}"><div class="cup">${CUP}</div><div class="grow"><b>${done?"Kiez-Champion: "+z.n+" komplett!":"Heimatkiez "+z.n}</b><div class="muted">Alle Stationen in deinem Kiez freischalten</div>${meter(c,n,"#8a55e0")}<div class="num">${c} von ${n} Stationen gefunden</div></div></div>`;
+}
 function renderKiez(){
+ renderHome();
  const q=norm($("kq").value);
  $("kcount").textContent=`${K.filter(z=>count(z)).length} von ${K.length} Kiezen besucht, ${K.filter(z=>count(z)==z.m.length).length} komplett. Als Kiez zählen die amtlichen Ortsteile.`;
  const row=z=>{const c=count(z),o=open.has("kiez"+z.n),m=tier(c,z.m.length);
@@ -359,11 +403,14 @@ function render(){
  $("recent").innerHTML=found.slice(-8).reverse().map(n=>{const i=byName.get(n);return`<div class="line row"><div class="grow"><b>${esc(n)}</b><div class="tags">${S[i].lines.map(tag).join("")}</div></div><button class="del" data-del="${i}" aria-label="${esc(n)} entfernen">✕</button></div>`}).join("")||'<p class="muted">Noch nichts. Probier mal „Walther-Schreiber-Platz“.</p>';
  $("plist").innerHTML=L.filter(l=>l.p==filter.prog).map(l=>{const c=count(l),o=open.has(l.p+l.n);
   return`<div class="line"><button class="row" data-open="${l.p+l.n}" aria-expanded="${o}">${tag(l)}<div class="grow">${meter(c,l.m.length,color(l))}</div><span class="num">${c}/${l.m.length}</span><span>${o?"▴":"▾"}</span></button>${o?`<ul>${l.m.map(i=>S[i]).sort((a,b)=>have.has(byName.get(b.name))-have.has(byName.get(a.name))).map(s=>have.has(byName.get(s.name))?`<li>✅ ${esc(s.name)}</li>`:'<li class="muted">❔ noch unentdeckt</li>').join("")}</ul>`:""}</div>`}).join("");
+ $("special").innerHTML=view=="all"||(homeZ()&&count(homeZ())==homeZ().m.length)?special():"";
  $("tlist").innerHTML=view=="mine"?mine():(filter.troph=="extra"?goals():filter.troph=="kiez"?K.map(kiezT).sort((a,b)=>b.a/b.n-a.a/a.n):L.filter(l=>l.p==filter.troph).map(lineT).sort((a,b)=>b.a/b.n-a.a/a.n)).map(trophy).join("");
  document.querySelector("#troph .chips").hidden=view=="mine";
  document.querySelectorAll(".sub button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==view));
 }
 $("q").addEventListener("input",suggest);
+$("homebox").addEventListener("input",e=>{if(e.target.id=="fq"){fq=e.target.value;renderFound()}});
+$("homebox").addEventListener("change",e=>{if(e.target.id=="hsel")setHome(e.target.value)});
 $("hq").addEventListener("input",renderHist);
 $("kq").addEventListener("input",renderKiez);
 $("q").addEventListener("keydown",e=>{if(e.key=="Enter"){const m=matches($("q").value);if(m.length)add(m[0])}});
@@ -377,7 +424,7 @@ document.addEventListener("click",e=>{
  else if(b.id=="reset")$("confirm").hidden=false;
  else if(b.id=="no")$("confirm").hidden=true;
  else if(b.id=="yes"){
-  found=[];have=new Set();save();open.clear();openH.clear();$("hq").value="";$("kq").value="";clearTimeout(toastTimer);
+  found=[];have=new Set();save();open.clear();home="";finder=false;change=false;fq="";try{localStorage.removeItem("sj-home")}catch(e){}openH.clear();$("hq").value="";$("kq").value="";clearTimeout(toastTimer);
   $("toast").innerHTML="";$("hit").innerHTML="";$("q").value="";$("sug").innerHTML="";
   $("confirm").hidden=$("settings").hidden=true;render();SFX.reset();
  }
@@ -387,6 +434,9 @@ document.addEventListener("click",e=>{
  else if(d.del){have.delete(+d.del);found=found.filter(n=>n!=S[d.del].name);save();$("hit").innerHTML="";render()}
  else if(d.open){open.has(d.open)?open.delete(d.open):open.add(d.open);render()}
  else if(d.v){view=d.v;render()}
+ else if(b.id=="hchange"||b.id=="hcancel"){change=b.id=="hchange";finder=false;fq="";renderHome()}
+ else if(b.id=="hfind"){finder=!finder;renderHome();if(finder)$("fq").focus()}
+ else if(d.home)setHome(d.home);
  else if(d.f){filter[b.parentNode.dataset.for]=d.f;chips();render()}
  else if(d.t){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==d.t));document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x==b));scrollTo(0,0)}
 });
