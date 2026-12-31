@@ -5,3 +5,5 @@ Stationcatcher - gesicherte Versionen
 0.1  nicht mehr vorhanden
 
 Zurueck auf eine Version: alte Seite mit hoeherem code in version.json hochladen.
+
+0.5.6 „Heimspiel“: Heimatkiez wählen oder finden, geheime Spezialtrophäe.
