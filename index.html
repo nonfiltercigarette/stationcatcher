@@ -106,12 +106,32 @@ nav button span{display:grid;place-items:center;width:34px;height:34px;margin:0 
 .story a{color:#0563b5;font-weight:700}
 nav div{gap:2px}nav button{font-size:11px;padding:6px 1px;min-width:0}
 .tag.kz{background-color:#0a7f8c}
+/* Dark Mode: Aero bei Nacht */
+body.dark{color-scheme:dark;--ink:#e6f6ff;background:linear-gradient(180deg,#02081f 0%,#08245a 34%,#0d4a77 62%,#0b4a3c 82%,#052a1b 100%) fixed}
+.dark .sky::before{background:radial-gradient(circle,#f4fbff 0 7%,#bfe6ff77 14%,#5fb8ff22 40%,#fff0 68%)}
+.dark .sky svg{filter:brightness(.38) saturate(.9)}
+.dark .aurora{opacity:.55}.dark .bubble{opacity:.3}
+.dark header{filter:brightness(.82)}.dark header h1,.dark header .ver{color:#062a45}
+.dark .glass,.dark .box{border-color:#7fd4ff66;background:linear-gradient(180deg,#1c4470f0 0,#123154e0 38px,#0b2445d8 39px,#102f52ee 100%);box-shadow:0 10px 28px #0009,inset 0 0 0 1px #6fcfff33,inset 0 -14px 24px #2aa8e82e}
+.dark input[type=text],.dark input:not([type]){background:linear-gradient(#061a33,#0b2a4a);border-color:#3f9fd6}
+.dark .sug,.dark .chip,.dark .gel{background:linear-gradient(#2b6694,#174a74 50%,#0f3a60 51%,#1d5a86);border-color:#7fd4ff66}
+.dark .chip::after,.dark .sug::after,.dark nav button[aria-selected=true]::after{opacity:.3}
+.dark .gel.red{background:linear-gradient(#e0655a,#bd2318 50%,#98100a 51%,#c2362d)}
+.dark .chip[aria-pressed=true],.dark nav button[aria-selected=true]{color:#062a45;background:linear-gradient(#f7e96a,#e3ca10 50%,#bfa600 51%,#dcc62a)}
+.dark .sub{background:#0a2442cc;border-color:#7fd4ff55}
+.dark nav div{background:#0d2745ee;box-shadow:inset 0 1px 0 #7fd4ff55,0 3px 10px #0008}
+.dark nav{filter:brightness(.92)}
+.dark .meter{background:#00000066;border-color:#7fd4ff66}
+.dark .line{border-top-color:#9fdcff26}
+.dark .story a{color:#6fd0ff}
+.dark #toast .glass{color:#062a45;background:linear-gradient(#fffbe0,#f0dc55)}
+.dark .modal{background:#000b18bb}
 </style></head><body>
 <div class="sky" aria-hidden="true"><div class="aurora"></div><div class="aurora b"></div><svg viewBox="0 0 400 300" preserveAspectRatio="none"><defs><linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8ff6e"/><stop offset="1" stop-color="#3bae1d"/></linearGradient><linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9eea3c"/><stop offset="1" stop-color="#138a22"/></linearGradient></defs><path fill="url(#h1)" d="M0 170C90 80 190 110 260 170S370 140 400 110V300H0Z"/><path fill="url(#h2)" d="M0 250C80 200 150 215 220 245S340 180 400 190V300H0Z"/></svg></div>
 <div class="bubble" style="width:120px;height:120px;left:-30px;top:22%"></div>
 <div class="bubble" style="width:70px;height:70px;right:8%;top:45%;animation-delay:-3s"></div>
 <div class="bubble" style="width:160px;height:160px;right:-50px;bottom:8%;animation-delay:-6s"></div>
-<header class="alt" id="head"><div class="bar"><button id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="3 2.9" d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="3.500"/></svg></button><div class="logo"><h1>Stationcatcher</h1><p>Drive 'Em All</p></div><div class="ver">v0.5.4 Alpha<br>„Klartext“</div></div></header>
+<header class="alt" id="head"><div class="bar"><button id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="3 2.9" d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="3.500"/></svg></button><div class="logo"><h1>Stationcatcher</h1><p>Drive 'Em All</p></div><div class="ver">v0.5.5 Alpha<br>„Nachtbus“</div></div></header>
 <main>
 <section id="home" class="on">
  <div class="glass"><h2>Wo warst du?</h2>
@@ -129,6 +149,7 @@ nav div{gap:2px}nav button{font-size:11px;padding:6px 1px;min-width:0}
 </main>
 <div class="modal" id="settings" hidden><div class="glass box" role="dialog" aria-modal="true" aria-label="Einstellungen">
  <h2>Einstellungen</h2>
+ <label class="set">Dark Mode<input type="checkbox" id="dark"></label>
  <label class="set">Sound<input type="checkbox" id="snd"></label>
  <label class="set">Tasten-Klicks<input type="checkbox" id="clk"></label>
  <label class="set">Lautstärke<input type="range" id="vol" min="0" max="100"></label>
@@ -163,7 +184,7 @@ try{found=JSON.parse(localStorage.getItem("sj-found")||"[]").filter(n=>byName.ha
 let have=new Set(found.map(n=>byName.get(n)));
 const save=()=>{try{localStorage.setItem("sj-found",JSON.stringify(found))}catch(e){}};
 const $=id=>document.getElementById(id);
-let cfg={snd:true,clk:true,vol:70};
+let cfg={snd:true,clk:true,vol:70,dark:false};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem("sj-cfg")||"{}"))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem("sj-cfg",JSON.stringify(cfg))}catch(e){}};
 /* Soundeffekte, live erzeugt */
@@ -369,6 +390,8 @@ document.addEventListener("click",e=>{
  else if(d.f){filter[b.parentNode.dataset.for]=d.f;chips();render()}
  else if(d.t){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==d.t));document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x==b));scrollTo(0,0)}
 });
+$("dark").checked=cfg.dark;document.body.classList.toggle("dark",!!cfg.dark);
+$("dark").onchange=e=>{cfg.dark=e.target.checked;document.body.classList.toggle("dark",cfg.dark);saveCfg();SFX.click()};
 $("snd").checked=cfg.snd;$("clk").checked=cfg.clk;$("vol").value=cfg.vol;
 $("snd").onchange=e=>{cfg.snd=e.target.checked;saveCfg();SFX.click()};
 $("clk").onchange=e=>{cfg.clk=e.target.checked;saveCfg();SFX.click()};
