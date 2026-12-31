@@ -8,3 +8,4 @@ Zurueck auf eine Version: alte Seite mit hoeherem code in version.json hochladen
 
 0.5.6 „Heimspiel“: Heimatkiez wählen oder finden, geheime Spezialtrophäe.
 0.5.7: Kiez-Auswahl klappt nach der Wahl ein, Button „Mein Kiez ändern“.
+0.5.8: „Dein Kiez“ steht über der Suche, Überschrift „Kieze suchen“.
