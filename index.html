@@ -147,7 +147,7 @@ select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;bo
 <div class="bubble" style="width:120px;height:120px;left:-30px;top:22%"></div>
 <div class="bubble" style="width:70px;height:70px;right:8%;top:45%;animation-delay:-3s"></div>
 <div class="bubble" style="width:160px;height:160px;right:-50px;bottom:8%;animation-delay:-6s"></div>
-<header class="alt" id="head"><div class="bar"><button id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="3 2.9" d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="3.500"/></svg></button><div class="logo"><h1>Stationcatcher</h1><p>Drive 'Em All</p></div><div class="ver">v0.5.9 Alpha<br>„Schnappschuss“</div></div></header>
+<header class="alt" id="head"><div class="bar"><button id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="3 2.9" d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="3.500"/></svg></button><div class="logo"><h1>Stationcatcher</h1><p>Drive 'Em All</p></div><div class="ver">v0.5.10 Alpha<br>„Schnappschuss“</div></div></header>
 <main>
 <section id="home" class="on">
  <div class="glass"><h2>Wo warst du?</h2>
@@ -341,7 +341,7 @@ function showPop(n){
 
 /* Geschichte aus Wikipedia */
 const WIKI="https://de.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&redirects=1&";
-let stories={},openH=new Set();
+let stories={},openH=new Set(),openS=new Set();
 try{stories=JSON.parse(localStorage.getItem("sj-wiki")||"{}")}catch(e){}
 function candidates(name){
  const station=[],place=[];
@@ -400,9 +400,9 @@ async function fetchStory(name){
 }
 function renderHist(){
  const k=norm($("hq").value),list=found.slice().reverse().filter(n=>S[byName.get(n)].k.includes(k));
- $("hcount").textContent=`${found.length} gesammelt. Mach Fotos und lies die Geschichte dazu.`;
- $("hlist").innerHTML=list.map(n=>{const i=byName.get(n),o=openH.has(n);
-  return `<div class="glass hs">${photoBox(n)}<div class="row"><div class="grow"><b>${esc(n)}</b><div class="tags">${S[i].lines.map(tag).join("")}</div></div></div><button class="gel" data-hist="${i}" aria-expanded="${o}">📖 Geschichte ${o?"▴":"▾"}</button>${o?`<div class="story">${story(n)}</div>`:""}</div>`}).join("")
+ $("hcount").textContent=`${found.length} gesammelt. Station antippen für Foto und Geschichte.`;
+ $("hlist").innerHTML=list.map(n=>{const i=byName.get(n),o=openH.has(n),u=openS.has(n);
+  return `<div class="glass hs"><button class="row" data-st="${i}" aria-expanded="${u}"><div class="grow"><b>${esc(n)}</b><div class="tags">${S[i].lines.map(tag).join("")}</div></div><span>${u?"▴":"▾"}</span></button>${u?`<div style="margin-top:10px">${photoBox(n)}</div><button class="gel" data-hist="${i}" aria-expanded="${o}">📖 Geschichte ${o?"▴":"▾"}</button>${o?`<div class="story">${story(n)}</div>`:""}`:""}</div>`}).join("")
   ||`<div class="glass muted">${found.length?"Keine passende Station.":"Noch nichts entdeckt. Sammle zuerst eine Station im Start-Tab."}</div>`;
  watchShots();
 }
@@ -484,13 +484,14 @@ document.addEventListener("click",e=>{
  else if(b.id=="reset")$("confirm").hidden=false;
  else if(b.id=="no")$("confirm").hidden=true;
  else if(b.id=="yes"){
-  found=[];have=new Set();save();open.clear();home="";finder=false;change=false;fq="";try{localStorage.removeItem("sj-home")}catch(e){}openH.clear();$("hq").value="";$("kq").value="";clearTimeout(toastTimer);
+  found=[];have=new Set();save();open.clear();home="";finder=false;change=false;fq="";try{localStorage.removeItem("sj-home")}catch(e){}openH.clear();openS.clear();$("hq").value="";$("kq").value="";clearTimeout(toastTimer);
   $("toast").innerHTML="";$("hit").innerHTML="";$("q").value="";$("sug").innerHTML="";
   $("confirm").hidden=$("settings").hidden=true;render();SFX.reset();
  }
  if(d.shot){photoTake(S[d.shot].name);return}
  if(b.id=="popx"){showPop("");return}
  if(d.add)add(+d.add);
+ else if(d.st){const n=S[d.st].name;openS.has(n)?openS.delete(n):openS.add(n);renderHist()}
  else if(d.hist){const n=S[d.hist].name;if(openH.has(n)){openH.delete(n);renderHist()}else{openH.add(n);renderHist();fetchStory(n)}}
  else if(d.retry)fetchStory(S[d.retry].name);
  else if(d.del){have.delete(+d.del);found=found.filter(n=>n!=S[d.del].name);save();$("hit").innerHTML="";render()}
