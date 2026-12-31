@@ -10,3 +10,4 @@ Zurueck auf eine Version: alte Seite mit hoeherem code in version.json hochladen
 0.5.7: Kiez-Auswahl klappt nach der Wahl ein, Button „Mein Kiez ändern“.
 0.5.8: „Dein Kiez“ steht über der Suche, Überschrift „Kieze suchen“.
 0.5.9: Kiezsuche zeigt direkt die Kieze statt der Bezirke.
+0.5.10: baut auf 0.5.8 auf. „Ich weiß meinen Kiez nicht“ findet Kieze direkt und zeigt „Kiez in Bezirk“.
