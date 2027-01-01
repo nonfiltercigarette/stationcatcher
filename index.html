@@ -140,6 +140,7 @@ select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;bo
 .dark .photo{background:linear-gradient(#12365c,#0b2a4a);color:#cfe9ff}
 #toast{z-index:11}#toast.top{bottom:auto;top:8px}
 #pop .box{text-align:center;animation:pop .45s cubic-bezier(.3,1.7,.5,1);max-height:90vh;overflow:auto}
+#pop .photo.has b{display:none}
 #pop .tags{justify-content:center;margin:8px 0}
 .note a{color:inherit;font-weight:800}
 </style></head><body>
@@ -147,7 +148,7 @@ select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:14px;bo
 <div class="bubble" style="width:120px;height:120px;left:-30px;top:22%"></div>
 <div class="bubble" style="width:70px;height:70px;right:8%;top:45%;animation-delay:-3s"></div>
 <div class="bubble" style="width:160px;height:160px;right:-50px;bottom:8%;animation-delay:-6s"></div>
-<header class="alt" id="head"><div class="bar"><button id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="3 2.9" d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="3.500"/></svg></button><div class="logo"><h1>Stationcatcher</h1><p>Drive 'Em All</p></div><div class="ver">v0.5.10 Alpha<br>„Schnappschuss“</div></div></header>
+<header class="alt" id="head"><div class="bar"><button id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="3 2.9" d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 1 0 0-17"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="3.500"/></svg></button><div class="logo"><h1>Stationcatcher</h1><p>Drive 'Em All</p></div><div class="ver">v0.5.11 Alpha<br>„Schnappschuss“</div></div></header>
 <main>
 <section id="home" class="on">
  <div class="glass"><h2>Wo warst du?</h2>
@@ -295,7 +296,15 @@ function mine(){
 const APKURL="https://github.com/nonfiltercigarette/stationcatcher/raw/main/Stationcatcher.apk";
 const shots=new Map();let popFor="",picking="",pmsg={};
 const dbP=new Promise(ok=>{try{const q=indexedDB.open("sj-photos",1);q.onupgradeneeded=()=>q.result.createObjectStore("p");q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+let dropped=new Set();
+try{dropped=new Set(JSON.parse(localStorage.getItem("sj-nophoto")||"[]"))}catch(e){}
+function setDropped(n,on){on?dropped.add(n):dropped.delete(n);try{localStorage.setItem("sj-nophoto",JSON.stringify([...dropped]))}catch(e){}}
+async function photoDrop(n){
+ shots.delete(n);setDropped(n,true);
+ if(!window.Photos){const db=await dbP;try{db.transaction("p","readwrite").objectStore("p").delete(n)}catch(e){}}
+}
 async function photoGet(n){
+ if(dropped.has(n))return"";
  if(window.Photos)return Photos.get(n);
  const db=await dbP;if(!db)return"";
  return new Promise(ok=>{const q=db.transaction("p").objectStore("p").get(n);q.onsuccess=()=>ok(q.result||"");q.onerror=()=>ok("")});
@@ -311,14 +320,14 @@ $("pfile").onchange=e=>{
  const img=new Image(),url=URL.createObjectURL(f);
  img.onload=async()=>{
   const k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-  const data=c.toDataURL("image/jpeg",.82),db=await dbP;shots.set(n,data);
+  const data=c.toDataURL("image/jpeg",.82),db=await dbP;setDropped(n,false);shots.set(n,data);
   try{db.transaction("p","readwrite").objectStore("p").put(data,n)}catch(e){}
   showPop(popFor);renderHist();
  };
  img.onerror=()=>window.onPhoto(n,false,"Das Bild konnte nicht gelesen werden.");
  img.src=url;
 };
-window.onPhoto=(n,ok,msg)=>{if(ok)shots.delete(n);if(msg)pmsg[n]=msg;showPop(popFor);renderHist()};
+window.onPhoto=(n,ok,msg)=>{if(ok){setDropped(n,false);shots.delete(n)}if(msg)pmsg[n]=msg;showPop(popFor);renderHist()};
 const note=n=>pmsg[n]?`<p class="note muted" role="status" style="margin-bottom:8px">${pmsg[n]}</p>`:"";
 function photoBox(n){
  const src=shots.get(n);
@@ -331,12 +340,13 @@ async function loadShot(el){
 }
 const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);loadShot(e.target)}}),{rootMargin:"300px"});
 const watchShots=()=>{seen.disconnect();document.querySelectorAll(".photo[data-n]").forEach(el=>seen.observe(el))};
-function showPop(n){
+async function showPop(n){
  popFor=n;$("toast").classList.toggle("top",!!n);if(!n){$("pop").hidden=true;return}
+ // erst das Foto laden, damit die richtigen Knoepfe erscheinen
+ if(!shots.has(n)){const src=await photoGet(n);if(popFor!=n)return;if(src)shots.set(n,src)}
  const i=byName.get(n),has=shots.has(n);
- $("pop").firstElementChild.innerHTML=`<h2>🎉 Station gesammelt!</h2><p style="font-size:21px;font-weight:800">${esc(n)}</p><div class="tags">${S[i].lines.map(tag).join("")}</div>${photoBox(n)}${has?"":`<button class="gel" data-shot="${i}">📷 Foto hinzufügen</button>`}<button class="gel" id="popx">${has?"Fertig":"Später"}</button>`;
+ $("pop").firstElementChild.innerHTML=`<h2>🎉 Station gesammelt!</h2><p style="font-size:21px;font-weight:800">${esc(n)}</p><div class="tags">${S[i].lines.map(tag).join("")}</div>${photoBox(n)}${has?`<button class="gel" data-shot="${i}">📷 Neues Foto machen</button><button class="gel" id="popx">OK</button><button class="gel" id="popdrop">Abbrechen</button>`:`<button class="gel" data-shot="${i}">📷 Foto hinzufügen</button><button class="gel" id="popx">Später</button>`}`;
  $("pop").hidden=false;
- const el=$("pop").querySelector(".photo");if(!has)loadShot(el);
 }
 
 /* Geschichte aus Wikipedia */
@@ -490,6 +500,7 @@ document.addEventListener("click",e=>{
  }
  if(d.shot){photoTake(S[d.shot].name);return}
  if(b.id=="popx"){showPop("");return}
+ if(b.id=="popdrop"){photoDrop(popFor);showPop("");renderHist();return}
  if(d.add)add(+d.add);
  else if(d.st){const n=S[d.st].name;openS.has(n)?openS.delete(n):openS.add(n);renderHist()}
  else if(d.hist){const n=S[d.hist].name;if(openH.has(n)){openH.delete(n);renderHist()}else{openH.add(n);renderHist();fetchStory(n)}}
