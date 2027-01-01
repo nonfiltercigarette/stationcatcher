@@ -11,3 +11,4 @@ Zurueck auf eine Version: alte Seite mit hoeherem code in version.json hochladen
 0.5.8: „Dein Kiez“ steht über der Suche, Überschrift „Kieze suchen“.
 0.5.9 „Schnappschuss“: Pop-up bei neuer Station, eigene Fotos, Tab „Stationen“. Fotos brauchen die neue APK.
 0.5.10: Stationen im Tab „Stationen“ sind eingeklappt.
+0.5.11: Nach dem Foto „Neues Foto“, „OK“ und „Abbrechen“ statt „Später“.
